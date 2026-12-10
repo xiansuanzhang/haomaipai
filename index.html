@@ -900,6 +900,12 @@
         }
 
         /* ---------- 把小票画成一张图片 ---------- */
+        /* 分享图右下角的二维码：扫码进大厅（线上地址固定，图在构建时已生成好） */
+        var qrImg = new Image();
+        var qrReady = false;
+        qrImg.onload = function () { qrReady = true; };
+        qrImg.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAAKUAQMAAACAATp/AAAABlBMVEUuKiT9+vGlFfl7AAACbklEQVR42u3dTW7CMBAG0FEvkPvfMjdoS1UgzIyhit1Fq+cFgpC8TRafxr/xvrztwWQymUwmk8lkMpl/1ozctsu168fltijfBo993vIW6xuTyWQy/7d5zaPtmFIliu4Z9fXEfoys9Jg8YjKZTOZcHpXSKB6rouvNKbLSY/KIyWQymUvz6NajF8eqqNZH8ojJZDKZv1sfbY8jRNurOkoeMZlMJnNBHtWBoObfvUSW8SMmk8lkrsuj1FKRNPyoj8kjJpPJZJ7Oo9Fk8Ost+3HU6OUccu+IyWQymWfrozS3e1gpPcRTN/Ykj5hMJpM5l0fl2kMo3QPomEf34aR7qSWPmEwmkzldH5UiaXuSVoMpD94Rk8lkMs/mUfctVUV13sOxXDK/jslkMpnTefSDsClb16VeOnnEZDKZzFX1UcqeaLrv4hZK4z+8IyaTyWSezaO6ZXdKnDR3YbijgzxiMplM5uk86iY1pGndz3dRlUdMJpPJXJdH0RwmUUOpDy/rYZlMJpM5nUdlsWvtuetWHfUzG+QRk8lkMk/nURyrom4vhu5niiL9dUwmk8lckEfdPkBdR145ni9tbCePmEwmkzmdR/0faYip2xE89NcxmUwmczaPulYqoPgug9LRR0WRR0wmk8mcqY+ObSs1U7/+aJNHTCaTyVyZR/Wg13ItylSG7ll5xGQymcy5PCp1z1YOnehPhY2015B3xGQymczleTTYq+7ZGlnviMlkMpnr8qgsTIp+OZLzYZlMJpO5NI9KodPNuRvu42D/OiaTyWQuyKPUBkNHZfp32L+OyWQymevyaGnbmUwmk8lkMplMJvMvmh9uNpYXKVe0EAAAAABJRU5ErkJggg==";
+
         var SANS = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
         var SERIF = '"Songti SC", "STSong", "SimSun", serif';
         var MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Courier New", monospace';
@@ -979,7 +985,9 @@
           L.footLine = L.fromBase + 38;
           L.foot1 = L.footLine + 44;
           L.foot2 = L.foot1 + 36;
-          var H = L.foot2 + 44 + 18;
+          L.qrSize = 118;
+          L.qrY = L.footLine + 16;
+          var H = Math.max(L.foot2 + 44, L.qrY + L.qrSize + 14) + 18;
 
           var cv = document.createElement("canvas");
           cv.width = W;
@@ -1008,7 +1016,7 @@
           ctx.textAlign = "left";
           ctx.fillStyle = INK;
           ctx.font = "600 27px " + SANS;
-          ctx.fillText("爱的号码牌", padX, L.headBase);
+          ctx.fillText("许飞 · 爱的号码牌", padX, L.headBase);
           ctx.fillStyle = SUB;
           ctx.font = "27px " + SANS;
           ctx.textAlign = "right";
@@ -1126,7 +1134,7 @@
           ctx.fillStyle = SUB;
           ctx.font = "23px " + SANS;
           ctx.textAlign = "right";
-          ctx.fillText("——《" + song.song + "》· " + song.year, W - padX, L.fromBase);
+          ctx.fillText("许飞 · " + song.year + " · " + song.song, W - padX, L.fromBase);
 
           /* 票脚 */
           ctx.fillStyle = LINE;
@@ -1137,8 +1145,18 @@
           ctx.fillText("摇号时间：" + current.time, padX, L.foot1);
           ctx.fillText("本号码牌终身有效，不退不换", padX, L.foot2);
 
-          /* 受理印章 */
-          var sx = W - padX - 74, sy = L.footLine + 52;
+          /* 右下角二维码：扫码进大厅 */
+          if (qrReady) {
+            var qrX = W - padX - L.qrSize;
+            ctx.fillStyle = SUB;
+            ctx.font = "20px " + SANS;
+            ctx.textAlign = "right";
+            ctx.fillText("扫码进大厅", qrX - 14, L.qrY + L.qrSize / 2 + 7);
+            ctx.drawImage(qrImg, qrX, L.qrY, L.qrSize, L.qrSize);
+          }
+
+          /* 受理印章（挪到二维码左侧，避开扫码区） */
+          var sx = W - padX - L.qrSize - 158, sy = L.footLine + 52;
           ctx.save();
           ctx.translate(sx, sy);
           ctx.rotate(-11 * Math.PI / 180);
@@ -1196,6 +1214,19 @@
         shareBtn.addEventListener("click", function () {
           if (!current) return;
           shareNote.textContent = "正在生成图片…";
+          /* 二维码图还没载完时先等它，避免分享图缺码 */
+          if (!qrReady && !qrImg.complete) {
+            var waited = false;
+            var go = function () { if (!waited) { waited = true; showTicketImage(); } };
+            qrImg.addEventListener("load", go);
+            qrImg.addEventListener("error", go);
+            setTimeout(go, 1500);
+            return;
+          }
+          showTicketImage();
+        });
+
+        function showTicketImage() {
           var cv = buildTicketImage();
           /* 用 data 地址而不是 blob 地址：微信里 blob 图片长按不弹保存菜单，
              data 地址长按可正常保存，普通浏览器点下载也照常工作。 */
@@ -1206,7 +1237,7 @@
           imgNote.textContent = "";
           shareNote.textContent = "";
           imgOverlay.classList.remove("hidden");
-        });
+        }
 
         document.getElementById("imgClose").addEventListener("click", function () {
           imgOverlay.classList.add("hidden");
