@@ -430,6 +430,16 @@
         height: auto;
         border-radius: 4px;
         box-shadow: 0 10px 26px rgba(30, 22, 12, 0.3);
+        -webkit-touch-callout: default;
+        -webkit-user-select: auto;
+        user-select: auto;
+      }
+      .img-wx {
+        margin: 10px 0 0;
+        font-size: 0.78rem;
+        line-height: 1.8;
+        color: var(--ink-soft);
+        letter-spacing: 0.04em;
       }
       .img-close {
         position: absolute;
@@ -632,7 +642,8 @@
         <div class="img-card">
           <button class="img-close" id="imgClose" type="button" aria-label="关闭">×</button>
           <img id="ticketImg" alt="我的爱的号码牌小票" />
-          <p class="img-tip">长按图片，即可保存到相册</p>
+          <p class="img-tip" id="imgTip">长按图片，即可保存到相册</p>
+          <p class="img-wx hidden" id="imgWxTip">微信里点「下载图片」会被拦住，长按保存最稳；<br />要是长按没反应，点右上角「···」选「在浏览器打开」，再回来保存。</p>
           <div class="img-actions">
             <a class="img-dl" id="imgDownload" href="#" download>下载图片</a>
             <button class="img-copy" id="imgCopy" type="button">复制分享文案</button>
@@ -1170,30 +1181,31 @@
         var ticketImg = document.getElementById("ticketImg");
         var imgDownload = document.getElementById("imgDownload");
         var imgNote = document.getElementById("imgNote");
-        var imgUrl = null;
+        var imgTip = document.getElementById("imgTip");
+        var imgWxTip = document.getElementById("imgWxTip");
+        var isWeChat = /MicroMessenger/i.test(navigator.userAgent || "");
+
+        if (isWeChat) {
+          /* 微信内置浏览器会拦截 a[download] 下载，按钮点了只会提示去浏览器；
+             隐藏它，改走长按保存这条微信里真正能用的路。 */
+          imgDownload.classList.add("hidden");
+          imgTip.textContent = "长按图片，选择「保存图片」存到相册";
+          imgWxTip.classList.remove("hidden");
+        }
 
         shareBtn.addEventListener("click", function () {
           if (!current) return;
           shareNote.textContent = "正在生成图片…";
           var cv = buildTicketImage();
-          function show(url) {
-            if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
-            imgUrl = url;
-            ticketImg.src = url;
-            imgDownload.href = url;
-            imgDownload.setAttribute("download", "爱的号码牌-" + pad6(current.num) + ".png");
-            imgNote.textContent = "";
-            shareNote.textContent = "";
-            imgOverlay.classList.remove("hidden");
-          }
-          if (cv.toBlob) {
-            cv.toBlob(function (blob) {
-              if (blob) show(URL.createObjectURL(blob));
-              else show(cv.toDataURL("image/png"));
-            }, "image/png");
-          } else {
-            show(cv.toDataURL("image/png"));
-          }
+          /* 用 data 地址而不是 blob 地址：微信里 blob 图片长按不弹保存菜单，
+             data 地址长按可正常保存，普通浏览器点下载也照常工作。 */
+          var url = cv.toDataURL("image/png");
+          ticketImg.src = url;
+          imgDownload.href = url;
+          imgDownload.setAttribute("download", "爱的号码牌-" + pad6(current.num) + ".png");
+          imgNote.textContent = "";
+          shareNote.textContent = "";
+          imgOverlay.classList.remove("hidden");
         });
 
         document.getElementById("imgClose").addEventListener("click", function () {
