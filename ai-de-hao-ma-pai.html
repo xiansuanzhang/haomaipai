@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>爱的号码牌</title>
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #e9e1d3;
+        --bg-deep: #ddd2bd;
+        --ink: #33302b;
+        --ink-soft: #6f6a5e;
+        --paper: #fdfaf1;
+        --paper-edge: #f3ecdb;
+        --paper-ink: #2e2a24;
+        --paper-sub: #7a7263;
+        --red: #b23a2e;
+        --red-deep: #9c2f24;
+        --line: #d8cfba;
+        --card: #f4eee0;
+        --card-line: #ddd2ba;
+        --slot: #3a352d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #211c17;
+          --bg-deep: #171310;
+          --ink: #ece5d5;
+          --ink-soft: #a99e8a;
+          --card: #2b251e;
+          --card-line: #453b2e;
+          --slot: #0f0d0b;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 90% 55% at 50% -8%, var(--bg-deep), transparent 70%),
+          var(--bg);
+        min-height: 100vh;
+      }
+
+      .page {
+        max-width: 430px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      body.has-result .page { justify-content: flex-start; }
+
+      /* ---------- 大厅标题 ---------- */
+      .hall { text-align: center; }
+      .hall h1 {
+        margin: 0;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+      .hall h1 .dot { color: var(--red); }
+      .hall p {
+        margin: 8px 0 0;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.08em;
+      }
+
+      /* ---------- 滚动播报 ---------- */
+      .ticker {
+        margin-top: 18px;
+        border-top: 1px solid var(--card-line);
+        border-bottom: 1px solid var(--card-line);
+        overflow: hidden;
+        white-space: nowrap;
+        padding: 7px 0;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.06em;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      }
+      .ticker-track {
+        display: inline-flex;
+        animation: tick 26s linear infinite;
+      }
+      .ticker-track span { padding-left: 3.5em; padding-right: 3.5em; }
+      @keyframes tick {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      /* ---------- 摇号机出票口 ---------- */
+      .machine {
+        margin-top: 30px;
+        background: linear-gradient(180deg, #4a443a, var(--slot) 30%, #2c2822);
+        border-radius: 14px 14px 6px 6px;
+        padding: 14px 18px 16px;
+        box-shadow: 0 10px 24px rgba(30, 22, 12, 0.28), inset 0 1px 0 rgba(255,255,255,0.14);
+        position: relative;
+        z-index: 2;
+      }
+      .machine .m-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #cfc4ab;
+        font-size: 0.68rem;
+        letter-spacing: 0.32em;
+        margin-bottom: 10px;
+      }
+      .machine .m-light {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: #e2574a;
+        box-shadow: 0 0 8px 2px rgba(226, 87, 74, 0.55);
+        letter-spacing: 0;
+      }
+      .slot {
+        height: 9px;
+        border-radius: 5px;
+        background: #100e0c;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.10);
+      }
+
+      /* ---------- 小票 ---------- */
+      .ticket-clip {
+        overflow: hidden;
+        padding: 0 10px;
+        margin-top: -2px;
+      }
+      .ticket {
+        background:
+          radial-gradient(circle at 18% 30%, rgba(120, 96, 50, 0.045) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 74% 64%, rgba(120, 96, 50, 0.04) 0 1px, transparent 1.6px),
+          radial-gradient(circle at 46% 86%, rgba(120, 96, 50, 0.05) 0 1px, transparent 1.6px),
+          linear-gradient(180deg, var(--paper), var(--paper-edge));
+        background-size: 130px 170px, 170px 130px, 150px 190px, 100% 100%;
+        color: var(--paper-ink);
+        padding: 22px 24px 0;
+        box-shadow: 0 14px 30px rgba(30, 22, 12, 0.22);
+        position: relative;
+      }
+      .ticket.printing { animation: print 2s cubic-bezier(0.22, 0.75, 0.3, 1) both; }
+      @keyframes print {
+        from { transform: translateY(-104%); }
+        to { transform: translateY(0); }
+      }
+      .ticket-edge {
+        height: 11px;
+        margin: 0 10px;
+        background:
+          linear-gradient(45deg, transparent 74%, var(--paper-edge) 0) -5px 0 / 11px 11px repeat-x,
+          linear-gradient(-45deg, transparent 74%, var(--paper-edge) 0) -5px 0 / 11px 11px repeat-x;
+        filter: drop-shadow(0 8px 10px rgba(30, 22, 12, 0.16));
+      }
+
+      .t-batch {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        color: var(--paper-sub);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      .t-batch b { font-weight: 600; color: var(--paper-ink); }
+
+      .t-numlabel {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 0.68rem;
+        letter-spacing: 0.5em;
+        text-indent: 0.5em;
+        color: var(--paper-sub);
+      }
+      .t-number {
+        margin: 4px 0 0;
+        text-align: center;
+        font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Courier New", monospace;
+        font-size: 3.1rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .t-number .no { font-size: 1.5rem; vertical-align: 0.55em; margin-right: 0.12em; color: var(--paper-sub); font-weight: 400; }
+
+      .t-tier {
+        margin-top: 10px;
+        text-align: center;
+      }
+      .t-tier span {
+        display: inline-block;
+        border: 1px solid var(--paper-ink);
+        border-radius: 999px;
+        padding: 3px 14px;
+        font-size: 0.8rem;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+      }
+      .t-tier.egg span {
+        border-color: var(--red);
+        color: var(--red-deep);
+        font-weight: 600;
+      }
+
+      .t-rows { margin-top: 18px; font-size: 0.92rem; }
+      .t-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 7px 0;
+      }
+      .t-row + .t-row { border-top: 1px dotted var(--line); }
+      .t-row .k { color: var(--paper-sub); letter-spacing: 0.14em; font-size: 0.82rem; }
+      .t-row .k em { font-style: normal; letter-spacing: 0.06em; font-size: 0.72rem; }
+      .t-row .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .t-row .v em { font-style: normal; font-weight: 400; font-size: 0.8rem; color: var(--paper-sub); }
+
+      .t-note {
+        margin: 8px 0 0;
+        font-size: 0.74rem;
+        line-height: 1.6;
+        color: var(--paper-sub);
+        text-align: right;
+      }
+      .t-note.measure { font-size: 0.68rem; }
+      .t-note .nowrap { white-space: nowrap; }
+      .t-note.selfmock { color: var(--red-deep); }
+
+      .t-eggline {
+        margin-top: 16px;
+        border: 1px dashed rgba(178, 58, 46, 0.5);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        text-align: center;
+        color: var(--red-deep);
+        background: rgba(178, 58, 46, 0.045);
+      }
+
+      .t-sep {
+        margin: 20px -24px 0;
+        border-top: 2px dashed var(--line);
+        position: relative;
+      }
+      .t-sep::before, .t-sep::after {
+        content: "";
+        position: absolute;
+        top: -10px;
+        width: 20px; height: 20px;
+        border-radius: 50%;
+        background: var(--bg);
+      }
+      .t-sep::before { left: -34px; }
+      .t-sep::after { right: -34px; }
+
+      .t-lyric {
+        padding: 20px 2px 4px;
+        text-align: center;
+      }
+      .t-lyric .q {
+        margin: 0;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: 1.13rem;
+        line-height: 1.85;
+        letter-spacing: 0.04em;
+      }
+      .t-lyric .q .q-line { display: block; }
+      .t-lyric .from {
+        margin: 10px 0 0;
+        font-size: 0.76rem;
+        color: var(--paper-sub);
+        letter-spacing: 0.12em;
+        text-align: right;
+      }
+
+      .t-foot {
+        position: relative;
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+        padding: 14px 118px 20px 0;
+        font-size: 0.74rem;
+        color: var(--paper-sub);
+        line-height: 1.9;
+        letter-spacing: 0.06em;
+      }
+      .stamp {
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        width: 86px; height: 86px;
+        transform: rotate(-11deg);
+        opacity: 0.88;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+
+      /* ---------- 按钮区 ---------- */
+      .action { margin-top: 26px; text-align: center; }
+      .draw-btn {
+        appearance: none;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        max-width: 320px;
+        padding: 15px 20px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff7ec;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        box-shadow: 0 10px 22px rgba(156, 47, 36, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      }
+      .draw-btn:active { transform: scale(0.97); }
+      .draw-btn[disabled] { opacity: 0.55; cursor: default; }
+      .action .hint {
+        margin: 12px 0 0;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.06em;
+        line-height: 1.7;
+      }
+      .locked-banner {
+        display: none;
+        margin: 0 auto;
+        max-width: 320px;
+        border: 1px solid var(--red);
+        color: var(--red);
+        border-radius: 999px;
+        padding: 9px 16px;
+        font-size: 0.85rem;
+        letter-spacing: 0.18em;
+        background: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        .locked-banner { color: #e88a7d; border-color: #e88a7d; }
+      }
+      .reset-btn {
+        display: none;
+        margin: 14px auto 0;
+        appearance: none;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 0.76rem;
+        letter-spacing: 0.12em;
+        color: var(--ink-soft);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 6px 10px;
+      }
+
+      /* ---------- 分享 ---------- */
+      .share { margin-top: 22px; text-align: center; }
+      .share-btn {
+        appearance: none;
+        cursor: pointer;
+        width: 100%;
+        max-width: 320px;
+        padding: 13px 20px;
+        border-radius: 999px;
+        background: transparent;
+        border: 1.5px solid var(--red);
+        color: var(--red);
+        font-size: 0.98rem;
+        font-weight: 600;
+        letter-spacing: 0.34em;
+        text-indent: 0.34em;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .share-btn:active { transform: scale(0.97); }
+      @media (prefers-color-scheme: dark) {
+        .share-btn { color: #e88a7d; border-color: #e88a7d; }
+      }
+      .share-note {
+        margin: 10px 0 0;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.06em;
+        min-height: 1.2em;
+      }
+
+      /* ---------- 号码牌图片弹层 ---------- */
+      .img-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(24, 19, 12, 0.74);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px 18px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .img-card {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--card-line);
+        border-radius: 16px;
+        padding: 22px 18px 16px;
+        width: 100%;
+        max-width: 400px;
+        max-height: 100%;
+        overflow-y: auto;
+        text-align: center;
+      }
+      .img-card img {
+        display: block;
+        margin: 0 auto;
+        max-width: 100%;
+        max-height: 56vh;
+        width: auto;
+        height: auto;
+        border-radius: 4px;
+        box-shadow: 0 10px 26px rgba(30, 22, 12, 0.3);
+      }
+      .img-close {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        appearance: none;
+        border: none;
+        background: transparent;
+        font-size: 1.5rem;
+        line-height: 1;
+        color: var(--ink-soft);
+        cursor: pointer;
+        min-width: 2.75rem;
+      }
+      .img-tip {
+        margin: 14px 0 0;
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+      }
+      .img-actions {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .img-dl {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff7ec;
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-indent: 0.2em;
+      }
+      .img-copy {
+        appearance: none;
+        cursor: pointer;
+        padding: 12px 20px;
+        border-radius: 999px;
+        background: transparent;
+        border: 1.5px solid var(--red);
+        color: var(--red);
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-indent: 0.14em;
+      }
+      @media (prefers-color-scheme: dark) {
+        .img-copy { color: #e88a7d; border-color: #e88a7d; }
+      }
+
+      /* ---------- 概率公示 ---------- */
+      .odds {
+        margin-top: 38px;
+        background: var(--card);
+        border: 1px solid var(--card-line);
+        border-radius: 12px;
+        padding: 18px 20px 14px;
+      }
+      .odds h2 {
+        margin: 0 0 4px;
+        font-size: 0.88rem;
+        letter-spacing: 0.3em;
+        font-weight: 600;
+      }
+      .odds .sub {
+        margin: 0 0 10px;
+        font-size: 0.74rem;
+        color: var(--ink-soft);
+        line-height: 1.7;
+      }
+      .odds table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .odds td {
+        padding: 6px 0;
+        border-top: 1px dotted var(--card-line);
+      }
+      .odds td:last-child { text-align: right; font-weight: 600; }
+      .odds .foot {
+        margin: 12px 0 4px;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+        line-height: 1.8;
+      }
+
+      .colophon {
+        margin-top: 22px;
+        text-align: center;
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.14em;
+        line-height: 2;
+      }
+
+      .disclaimer {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.68rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.08em;
+        line-height: 1.8;
+        opacity: 0.85;
+        white-space: nowrap;
+      }
+
+      .hidden { display: none !important; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ticker-track { animation: none; }
+        .ticket.printing { animation: none; }
+        .draw-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hall">
+        <h1>许飞 <span class="dot">·</span> 爱的摇号大厅</h1>
+        <p>风波之后，爱意供不应求，现开启摇号制</p>
+      </header>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>当前摇号申请人数持续增加中，暂无疏散计划</span>
+          <span>当前摇号申请人数持续增加中，暂无疏散计划</span>
+        </div>
+      </div>
+
+      <section class="machine" aria-hidden="true">
+        <div class="m-label"><span>摇号机</span><span class="m-light"></span><span>NO. 001</span></div>
+        <div class="slot"></div>
+      </section>
+
+      <div class="ticket-clip">
+        <article class="ticket hidden" id="ticket" aria-live="polite">
+          <div class="t-batch"><span><b>爱的号码牌</b></span><span>第 1 期 · 2026 冬</span></div>
+
+          <div class="t-numlabel">你 的 号 码</div>
+          <p class="t-number"><span class="no">№</span><span id="tNumber">000000</span></p>
+
+          <div class="t-tier" id="tTier"><span id="tTierText"></span></div>
+
+          <div id="tNormal">
+            <div class="t-rows">
+              <div class="t-row"><span class="k">前方还有</span><span class="v" id="tAhead"></span></div>
+              <div class="t-row"><span class="k">预计等待 <em>（每人三分钟）</em></span><span class="v" id="tWait"></span></div>
+            </div>
+            <p class="t-note selfmock hidden" id="tSelfmock">官方测算约 5 年，体感几十年</p>
+          </div>
+
+          <p class="t-eggline hidden" id="tEggline"></p>
+
+          <div class="t-sep"></div>
+
+          <div class="t-lyric">
+            <p class="q" id="tLyric"></p>
+            <p class="from" id="tFrom"></p>
+          </div>
+
+          <div class="t-foot">
+            <div>摇号时间：<span id="tTime"></span></div>
+            <div>本号码牌终身有效，不退不换</div>
+            <svg class="stamp" viewBox="0 0 100 100" aria-hidden="true">
+              <defs>
+                <path id="stampArc" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+              </defs>
+              <circle cx="50" cy="50" r="47" fill="none" stroke="#b23a2e" stroke-width="2.4" />
+              <circle cx="50" cy="50" r="28.5" fill="none" stroke="#b23a2e" stroke-width="1.4" />
+              <text font-size="10.5" letter-spacing="2.5" fill="#b23a2e" transform="rotate(-24 50 50)">
+                <textPath href="#stampArc">已受理 · 爱的号码牌 ·</textPath>
+              </text>
+              <text x="50" y="56" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="3" fill="#b23a2e">受理</text>
+            </svg>
+          </div>
+        </article>
+        <div class="ticket-edge hidden" id="ticketEdge"></div>
+      </div>
+
+      <section class="action">
+        <button class="draw-btn" id="drawBtn" type="button">我要摇号</button>
+        <div class="locked-banner" id="lockedBanner">这是你的号码牌 · 已锁定</div>
+        <p class="hint" id="actionHint">一人一号，凭号入场<br />摇到哪号，就是哪号</p>
+        <button class="reset-btn" id="resetBtn" type="button">清除本号，重新摇号</button>
+      </section>
+
+      <section class="share hidden" id="shareSection">
+        <button class="share-btn" id="shareBtn" type="button">分享我的号码牌</button>
+        <p class="share-note" id="shareNote"></p>
+      </section>
+
+      <div class="img-overlay hidden" id="imgOverlay" role="dialog" aria-modal="true" aria-label="号码牌图片">
+        <div class="img-card">
+          <button class="img-close" id="imgClose" type="button" aria-label="关闭">×</button>
+          <img id="ticketImg" alt="我的爱的号码牌小票" />
+          <p class="img-tip">长按图片，即可保存到相册</p>
+          <div class="img-actions">
+            <a class="img-dl" id="imgDownload" href="#" download>下载图片</a>
+            <button class="img-copy" id="imgCopy" type="button">复制分享文案</button>
+          </div>
+          <p class="share-note" id="imgNote"></p>
+        </div>
+      </div>
+
+      <section class="odds hidden" id="oddsSection">
+        <h2>概 率 公 示</h2>
+        <p class="sub">本大厅童叟无欺，概率先行公示，摇到什么全凭缘分：</p>
+        <table>
+          <tr><td>彩蛋号（5 个隐藏款）</td><td>2%</td></tr>
+          <tr><td>№ 000001 – 000099 · 今日可达</td><td>5%</td></tr>
+          <tr><td>№ 000100 – 000479 · 一日席</td><td>15%</td></tr>
+          <tr><td>№ 000480 – 009999 · 寻水席</td><td>35%</td></tr>
+          <tr><td>№ 010000 – 099999 · 游荡席</td><td>28%</td></tr>
+          <tr><td>№ 100000 – 899999 · 长情席</td><td>12%</td></tr>
+          <tr><td>№ 900000 – 999999 · 散文诗席</td><td>3%</td></tr>
+        </table>
+        <p class="foot">同一台设备只发一号，关掉重开还是你那张牌。号池共 999,999 个号码，摇号发放，撞号概率极低——真撞上了，那叫缘分。</p>
+      </section>
+
+      <p class="colophon">许飞 · 爱的摇号大厅<br />爱不是排来的，是摇来的</p>
+
+      <p class="disclaimer">免责声明：本页面仅供娱乐，内容均为虚构。</p>
+    </main>
+
+    <script>
+      (function () {
+        var STORE_KEY = "ai-de-hao-ma-pai/v1";
+
+        var EGGS = {
+          66:   { song: "那年夏天",       year: 2007, lyric: "长大以后，现在的我，忘记了快乐",                     line: "2006 超女第六名元老席，免等，直接入场" },
+          520:  { song: "我要的飞翔",     year: 2010, lyric: "直到遇见了你一起分享",                               line: "520 专线，摇了这么久，就是为了遇见你" },
+          1314: { song: "明年依然好时节", year: 2012, lyric: "你的肩膀是我停留的理由",                             line: "一生一世号，本牌自动续期，永不失效" },
+          1111: { song: "后会友期",       year: 2026, lyric: "好的时候，好的不得了",                               line: "11 月 11 日是他生日，寿星同款号，全场为你亮灯" },
+          2026: { song: "后会友期",       year: 2026, lyric: "如果时光再给我们一匹白马，你还愿意同乘一段路吗",   line: "本命号，今年的风波、今年的歌，故事开始的地方" }
+        };
+        var EGG_NUMBERS = [66, 520, 1314, 1111, 2026];
+
+        var TIERS = [
+          { max: 99,     name: "今日可达",   song: "左半边翅膀",     year: 2010, lyric: "梦是远远飞翔，你就是我左半边翅膀" },
+          { max: 479,    name: "一日席",     song: "淡淡的歌",       year: 2008, lyric: "写一首淡淡的歌给你啊，让你说我傻" },
+          { max: 9999,   name: "寻水席",     song: "寻水的鱼",       year: 2012, lyric: "我是一条寻水的鱼，我漂浮在这寂寞城里" },
+          { max: 99999,  name: "游荡席",     song: "少年去游荡",     year: 2016, lyric: "一个少年就这样游荡，有小小的轻狂，吹着口哨在路上" },
+          { max: 899999, name: "长情席",     song: "不说再见",       year: 2016, lyric: "我相信我们还会再见，我相信我会一直想念" },
+          { max: 999999, name: "散文诗席",   song: "父亲写的散文诗", year: 2016, lyric: "几十年后我看着泪流不止，可我的父亲已经老得像一个影子" }
+        ];
+        var TIER_RANGES = [
+          { min: 1,      max: 99,     w: 5 },
+          { min: 100,    max: 479,    w: 15 },
+          { min: 480,    max: 9999,   w: 35 },
+          { min: 10000,  max: 99999,  w: 28 },
+          { min: 100000, max: 899999, w: 12 },
+          { min: 900000, max: 999999, w: 3 }
+        ];
+
+        function randInt(min, max) {
+          return min + Math.floor(Math.random() * (max - min + 1));
+        }
+
+        function drawNumber() {
+          if (Math.random() < 0.02) {
+            return EGG_NUMBERS[Math.floor(Math.random() * EGG_NUMBERS.length)];
+          }
+          var total = 0, i, r;
+          for (i = 0; i < TIER_RANGES.length; i++) total += TIER_RANGES[i].w;
+          r = Math.random() * total;
+          for (i = 0; i < TIER_RANGES.length; i++) {
+            r -= TIER_RANGES[i].w;
+            if (r < 0) return randInt(TIER_RANGES[i].min, TIER_RANGES[i].max);
+          }
+          var last = TIER_RANGES[TIER_RANGES.length - 1];
+          return randInt(last.min, last.max);
+        }
+
+        function tierOf(n) {
+          for (var i = 0; i < TIERS.length; i++) if (n <= TIERS[i].max) return TIERS[i];
+          return TIERS[TIERS.length - 1];
+        }
+
+        function pad6(n) {
+          var s = String(n);
+          while (s.length < 6) s = "0" + s;
+          return s;
+        }
+
+        function group(n) {
+          return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function humanWait(num) {
+          var m = num * 3;
+          if (m < 60) return "约 " + m + " 分钟";
+          if (m < 1440) {
+            var h = Math.floor(m / 60), r = m % 60;
+            return r ? ("约 " + h + " 小时 " + r + " 分钟") : ("约 " + h + " 小时");
+          }
+          var days = m / 1440;
+          if (days < 30) return "约 " + Math.round(days) + " 天";
+          if (days < 365) return "约 " + Math.round(days / 30) + " 个月";
+          var years = days / 365;
+          var y = Math.round(years * 10) / 10;
+          return "约 " + (y % 1 === 0 ? String(y) : y.toFixed(1)) + " 年";
+        }
+
+        function fmtTime(d) {
+          function p(x) { return (x < 10 ? "0" : "") + x; }
+          return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+                 " " + p(d.getHours()) + ":" + p(d.getMinutes());
+        }
+
+        var ticket = document.getElementById("ticket");
+        var ticketEdge = document.getElementById("ticketEdge");
+        var drawBtn = document.getElementById("drawBtn");
+        var lockedBanner = document.getElementById("lockedBanner");
+        var resetBtn = document.getElementById("resetBtn");
+        var actionHint = document.getElementById("actionHint");
+        var shareSection = document.getElementById("shareSection");
+        var shareBtn = document.getElementById("shareBtn");
+        var shareNote = document.getElementById("shareNote");
+        var oddsSection = document.getElementById("oddsSection");
+        var current = null;
+
+        function render(num, timeStr, animate) {
+          var egg = EGGS[num] || null;
+          var tier = tierOf(num);
+          var song = egg || tier;
+
+          document.getElementById("tNumber").textContent = pad6(num);
+
+          var tierBox = document.getElementById("tTier");
+          var tierText = document.getElementById("tTierText");
+          if (egg) {
+            tierBox.className = "t-tier egg";
+            tierText.textContent = "彩蛋号 · 隐藏款";
+            document.getElementById("tNormal").classList.add("hidden");
+            var eggline = document.getElementById("tEggline");
+            eggline.textContent = egg.line;
+            eggline.classList.remove("hidden");
+          } else {
+            tierBox.className = "t-tier";
+            tierText.textContent = tier.name;
+            document.getElementById("tAhead").innerHTML =
+              group(num - 1) + " <em>人</em>";
+            document.getElementById("tWait").textContent = humanWait(num);
+            document.getElementById("tSelfmock").classList.toggle("hidden", num < 900000);
+          }
+
+          var lyricEl = document.getElementById("tLyric");
+          lyricEl.textContent = "";
+          var segs = song.lyric.split(/([，。])/);
+          var lines = [];
+          for (var li = 0; li < segs.length; li += 2) {
+            var seg = segs[li] + (segs[li + 1] || "");
+            if (seg) lines.push(seg);
+          }
+          if (!lines.length) lines.push(song.lyric);
+          lines.forEach(function (line, idx) {
+            var s = document.createElement("span");
+            s.className = "q-line";
+            s.textContent = (idx === 0 ? "「" : "") + line + (idx === lines.length - 1 ? "」" : "");
+            lyricEl.appendChild(s);
+          });
+          document.getElementById("tFrom").textContent = "——《" + song.song + "》· " + song.year;
+          document.getElementById("tTime").textContent = timeStr;
+
+          document.body.classList.add("has-result");
+          current = { num: num, egg: egg, tier: tier, song: song, time: timeStr };
+          shareNote.textContent = "";
+
+          ticket.classList.remove("hidden");
+          ticketEdge.classList.remove("hidden");
+          shareSection.classList.remove("hidden");
+          oddsSection.classList.remove("hidden");
+          if (animate) {
+            ticket.classList.remove("printing");
+            void ticket.offsetWidth;
+            ticket.classList.add("printing");
+          }
+        }
+
+        function showLocked() {
+          drawBtn.classList.add("hidden");
+          lockedBanner.style.display = "block";
+          actionHint.innerHTML = "截图保存，把这张牌夹进钱包<br />号码已锁定，重复打开不会重摇";
+          resetBtn.style.display = "block";
+        }
+
+        resetBtn.addEventListener("click", function () {
+          try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 忽略 */ }
+          location.reload();
+        });
+
+        var saved = null;
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.num === "number" && parsed.num >= 1 && parsed.num <= 999999) {
+              saved = parsed;
+            }
+          }
+        } catch (e) { saved = null; }
+
+        if (saved) {
+          render(saved.num, saved.time, false);
+          showLocked();
+        }
+
+        drawBtn.addEventListener("click", function () {
+          drawBtn.disabled = true;
+          drawBtn.textContent = "正在出票…";
+          var num = drawNumber();
+          var timeStr = fmtTime(new Date());
+          try {
+            localStorage.setItem(STORE_KEY, JSON.stringify({ num: num, time: timeStr }));
+          } catch (e) { /* 存储不可用时，本次会话内仍可看牌 */ }
+          setTimeout(function () {
+            render(num, timeStr, true);
+            showLocked();
+          }, 450);
+        });
+
+        function shareText() {
+          var head = "我在「许飞 · 爱的摇号大厅」摇到了 №" + pad6(current.num);
+          var mid;
+          if (current.egg) {
+            mid = "，是彩蛋号 · 隐藏款！" + current.egg.line + "。";
+          } else {
+            mid = "（" + current.tier.name + "），前方还有 " + group(current.num - 1) +
+                  " 人，预计等待" + humanWait(current.num) + "。";
+          }
+          return head + mid + "\n「" + current.song.lyric + "」——《" + current.song.song + "》· " + current.song.year +
+                 "\n爱不是排来的，是摇来的。";
+        }
+
+        function copyText(text, noteEl) {
+          function done() { noteEl.textContent = "分享文案已复制，去晒你的号码牌吧"; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { noteEl.textContent = "复制失败，长按图片也能晒"; });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { noteEl.textContent = "复制失败，长按图片也能晒"; }
+            document.body.removeChild(ta);
+          }
+        }
+
+        /* ---------- 把小票画成一张图片 ---------- */
+        var SANS = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+        var SERIF = '"Songti SC", "STSong", "SimSun", serif';
+        var MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Courier New", monospace';
+
+        function rrPath(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.arcTo(x + w, y, x + w, y + r, r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+          ctx.lineTo(x + r, y + h);
+          ctx.arcTo(x, y + h, x, y + h - r, r);
+          ctx.lineTo(x, y + r);
+          ctx.arcTo(x, y, x + r, y, r);
+          ctx.closePath();
+        }
+
+        function wrapLines(ctx, text, maxW) {
+          var lines = [], cur = "";
+          for (var i = 0; i < text.length; i++) {
+            var t = cur + text.charAt(i);
+            if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = text.charAt(i); }
+            else cur = t;
+          }
+          if (cur) lines.push(cur);
+          return lines.length ? lines : [""];
+        }
+
+        function lyricLineList(lyric) {
+          var segs = lyric.split(/([，。])/);
+          var lines = [];
+          for (var i = 0; i < segs.length; i += 2) {
+            var seg = segs[i] + (segs[i + 1] || "");
+            if (seg) lines.push(seg);
+          }
+          if (!lines.length) lines.push(lyric);
+          var out = [];
+          for (var j = 0; j < lines.length; j++) {
+            out.push((j === 0 ? "「" : "") + lines[j] + (j === lines.length - 1 ? "」" : ""));
+          }
+          return out;
+        }
+
+        function buildTicketImage() {
+          var W = 750, padX = 48, innerW = W - padX * 2;
+          var num = current.num, egg = current.egg, tier = current.tier, song = current.song;
+          var INK = "#2e2a24", SUB = "#7a7263", RED = "#b23a2e", REDD = "#9c2f24", LINE = "#d8cfba";
+          var scratch = document.createElement("canvas").getContext("2d");
+
+          var eggLines = [];
+          if (egg) {
+            scratch.font = "28px " + SANS;
+            eggLines = wrapLines(scratch, egg.line, innerW - 56);
+          }
+          var lLines = lyricLineList(song.lyric);
+
+          var L = { headBase: 72, headLine: 104, labelBase: 158, numBase: 270, pillTop: 300, pillH: 54 };
+          var cur = L.pillTop + L.pillH;
+          if (egg) {
+            L.eggTop = cur + 24;
+            L.eggH = eggLines.length * 46 + 40;
+            cur = L.eggTop + L.eggH;
+          } else {
+            L.row1Base = cur + 62;
+            L.rowLine = cur + 88;
+            L.row2Base = L.rowLine + 58;
+            cur = L.rowLine + 88;
+            if (num >= 900000) { cur += 38; L.mockBase = cur; }
+            cur += 10;
+          }
+          L.sepY = cur + 50;
+          L.lyricBase = [];
+          var ly = L.sepY + 76;
+          for (var lj = 0; lj < lLines.length; lj++) { L.lyricBase.push(ly); ly += 58; }
+          L.fromBase = ly - 58 + 50;
+          L.footLine = L.fromBase + 38;
+          L.foot1 = L.footLine + 44;
+          L.foot2 = L.foot1 + 36;
+          var H = L.foot2 + 44 + 18;
+
+          var cv = document.createElement("canvas");
+          cv.width = W;
+          cv.height = H;
+          var ctx = cv.getContext("2d");
+          ctx.textBaseline = "alphabetic";
+
+          /* 票纸（锯齿底边） */
+          var zb = H - 18;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(W, 0);
+          ctx.lineTo(W, zb);
+          for (var zx = W; zx > 0; zx -= 25) {
+            ctx.lineTo(zx - 12.5, H);
+            ctx.lineTo(zx - 25, zb);
+          }
+          ctx.closePath();
+          var grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, "#fdfaf1");
+          grad.addColorStop(1, "#f3ecdb");
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          /* 票头 */
+          ctx.textAlign = "left";
+          ctx.fillStyle = INK;
+          ctx.font = "600 27px " + SANS;
+          ctx.fillText("爱的号码牌", padX, L.headBase);
+          ctx.fillStyle = SUB;
+          ctx.font = "27px " + SANS;
+          ctx.textAlign = "right";
+          ctx.fillText("第 1 期 · 2026 冬", W - padX, L.headBase);
+          ctx.fillStyle = LINE;
+          ctx.fillRect(padX, L.headLine, innerW, 2);
+
+          /* 号码 */
+          ctx.fillStyle = SUB;
+          ctx.font = "22px " + SANS;
+          ctx.textAlign = "center";
+          ctx.fillText("你 的 号 码", W / 2, L.labelBase);
+
+          ctx.font = "700 108px " + MONO;
+          var numStr = pad6(num);
+          var wNum = ctx.measureText(numStr).width;
+          ctx.font = "52px " + MONO;
+          var wSign = ctx.measureText("№").width;
+          var startX = (W - wSign - 12 - wNum) / 2;
+          ctx.textAlign = "left";
+          ctx.fillStyle = SUB;
+          ctx.fillText("№", startX, L.numBase - 36);
+          ctx.font = "700 108px " + MONO;
+          ctx.fillStyle = INK;
+          ctx.fillText(numStr, startX + wSign + 12, L.numBase);
+
+          /* 席位牌 */
+          var pillText = egg ? "彩蛋号 · 隐藏款" : tier.name;
+          ctx.font = (egg ? "600 " : "") + "28px " + SANS;
+          var pillW = ctx.measureText(pillText).width + 64;
+          rrPath(ctx, (W - pillW) / 2, L.pillTop, pillW, L.pillH, L.pillH / 2);
+          ctx.strokeStyle = egg ? RED : INK;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = egg ? REDD : INK;
+          ctx.textAlign = "center";
+          ctx.fillText(pillText, W / 2, L.pillTop + 37);
+
+          if (egg) {
+            rrPath(ctx, padX, L.eggTop, innerW, L.eggH, 12);
+            ctx.fillStyle = "rgba(178, 58, 46, 0.05)";
+            ctx.fill();
+            ctx.setLineDash([9, 7]);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(178, 58, 46, 0.55)";
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = REDD;
+            ctx.font = "28px " + SANS;
+            for (var ei = 0; ei < eggLines.length; ei++) {
+              ctx.fillText(eggLines[ei], W / 2, L.eggTop + 52 + ei * 46);
+            }
+          } else {
+            ctx.textAlign = "left";
+            ctx.fillStyle = SUB;
+            ctx.font = "26px " + SANS;
+            ctx.fillText("前方还有", padX, L.row1Base);
+            ctx.fillText("预计等待", padX, L.row2Base);
+            var wWaitLabel = ctx.measureText("预计等待").width;
+            ctx.font = "21px " + SANS;
+            ctx.fillText("（每人三分钟）", padX + wWaitLabel + 8, L.row2Base);
+            ctx.font = "23px " + SANS;
+            var wRen = ctx.measureText(" 人").width;
+            ctx.fillStyle = INK;
+            ctx.font = "600 30px " + SANS;
+            ctx.textAlign = "right";
+            ctx.fillText(group(num - 1), W - padX - wRen, L.row1Base);
+            ctx.fillText(humanWait(num), W - padX, L.row2Base);
+            ctx.fillStyle = SUB;
+            ctx.font = "23px " + SANS;
+            ctx.textAlign = "left";
+            ctx.fillText(" 人", W - padX - wRen + 2, L.row1Base);
+
+            ctx.beginPath();
+            ctx.setLineDash([1, 7]);
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = LINE;
+            ctx.moveTo(padX, L.rowLine);
+            ctx.lineTo(W - padX, L.rowLine);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.lineCap = "butt";
+
+            if (L.mockBase) {
+              ctx.fillStyle = SUB;
+              ctx.font = "21px " + SANS;
+              ctx.textAlign = "right";
+              ctx.fillStyle = REDD;
+              ctx.fillText("官方测算约 5 年，体感几十年", W - padX, L.mockBase);
+            }
+          }
+
+          /* 撕票虚线 */
+          ctx.beginPath();
+          ctx.setLineDash([12, 9]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = LINE;
+          ctx.moveTo(0, L.sepY);
+          ctx.lineTo(W, L.sepY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          /* 两侧撕票孔（在虚线画完后挖掉） */
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath(); ctx.arc(0, L.sepY, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(W, L.sepY, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.globalCompositeOperation = "source-over";
+
+          /* 歌词 */
+          ctx.fillStyle = INK;
+          ctx.font = "35px " + SERIF;
+          ctx.textAlign = "center";
+          for (var li2 = 0; li2 < lLines.length; li2++) ctx.fillText(lLines[li2], W / 2, L.lyricBase[li2]);
+          ctx.fillStyle = SUB;
+          ctx.font = "23px " + SANS;
+          ctx.textAlign = "right";
+          ctx.fillText("——《" + song.song + "》· " + song.year, W - padX, L.fromBase);
+
+          /* 票脚 */
+          ctx.fillStyle = LINE;
+          ctx.fillRect(padX, L.footLine, innerW, 2);
+          ctx.fillStyle = SUB;
+          ctx.font = "23px " + SANS;
+          ctx.textAlign = "left";
+          ctx.fillText("摇号时间：" + current.time, padX, L.foot1);
+          ctx.fillText("本号码牌终身有效，不退不换", padX, L.foot2);
+
+          /* 受理印章 */
+          var sx = W - padX - 74, sy = L.footLine + 52;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(-11 * Math.PI / 180);
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = RED;
+          ctx.fillStyle = RED;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke();
+          ctx.font = "16px " + SANS;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          var arcChars = "已受理 · 爱的号码牌 ·".split("");
+          var widths = [], totalArc = 0, wi, wdt;
+          for (wi = 0; wi < arcChars.length; wi++) {
+            wdt = ctx.measureText(arcChars[wi]).width + 7;
+            widths.push(wdt);
+            totalArc += wdt;
+          }
+          var ang = -(totalArc / 55) / 2;
+          for (wi = 0; wi < arcChars.length; wi++) {
+            var a2 = ang + (widths[wi] / 55) / 2;
+            ctx.save();
+            ctx.rotate(a2);
+            ctx.translate(0, -55);
+            ctx.fillText(arcChars[wi], 0, 0);
+            ctx.restore();
+            ang += widths[wi] / 55;
+          }
+          ctx.font = "700 28px " + SANS;
+          ctx.fillText("受", -16, 2);
+          ctx.fillText("理", 16, 2);
+          ctx.restore();
+
+          return cv;
+        }
+
+        var imgOverlay = document.getElementById("imgOverlay");
+        var ticketImg = document.getElementById("ticketImg");
+        var imgDownload = document.getElementById("imgDownload");
+        var imgNote = document.getElementById("imgNote");
+        var imgUrl = null;
+
+        shareBtn.addEventListener("click", function () {
+          if (!current) return;
+          shareNote.textContent = "正在生成图片…";
+          var cv = buildTicketImage();
+          function show(url) {
+            if (imgUrl && imgUrl.indexOf("blob:") === 0) URL.revokeObjectURL(imgUrl);
+            imgUrl = url;
+            ticketImg.src = url;
+            imgDownload.href = url;
+            imgDownload.setAttribute("download", "爱的号码牌-" + pad6(current.num) + ".png");
+            imgNote.textContent = "";
+            shareNote.textContent = "";
+            imgOverlay.classList.remove("hidden");
+          }
+          if (cv.toBlob) {
+            cv.toBlob(function (blob) {
+              if (blob) show(URL.createObjectURL(blob));
+              else show(cv.toDataURL("image/png"));
+            }, "image/png");
+          } else {
+            show(cv.toDataURL("image/png"));
+          }
+        });
+
+        document.getElementById("imgClose").addEventListener("click", function () {
+          imgOverlay.classList.add("hidden");
+        });
+        imgOverlay.addEventListener("click", function (e) {
+          if (e.target === imgOverlay) imgOverlay.classList.add("hidden");
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") imgOverlay.classList.add("hidden");
+        });
+        document.getElementById("imgCopy").addEventListener("click", function () {
+          if (current) copyText(shareText(), imgNote);
+        });
+      })();
+    </script>
+  </body>
+</html>
